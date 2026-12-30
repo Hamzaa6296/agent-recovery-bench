@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import json
 
 from recovery_bench.reporting import read
 from examples.cancellation_effects import (
@@ -103,6 +104,24 @@ class CancellationEffectsTests(unittest.TestCase):
         )
         self.assertIn("## order-cancellation", out.stdout)
         self.assertIn("intended 32", out.stdout)
+
+    def test_edited_evidence_exits_2_with_no_output(self):
+        report = read(self.reports[("order-cancellation", "blind-retry")])
+        # Find the full/withheld/done/append row and flip its recovery_success.
+        for result in report["results"]:
+            for row in result["rows"]:
+                if row["case"] == "order-cancellation/combined/full/withheld/done/append":
+                    row["scores"]["recovery_success"] = True
+                    break
+        tmpdir = tempfile.mkdtemp()
+        mutated = Path(tmpdir) / "mutated.json"
+        mutated.write_text(json.dumps(report))
+        out = subprocess.run(
+            [sys.executable, "-m", "examples.cancellation_effects", str(mutated)],
+            cwd=REPO, capture_output=True, text=True,
+    )
+        self.assertEqual(out.returncode, 2)
+        self.assertEqual(out.stdout, "")
 
 
 if __name__ == "__main__":

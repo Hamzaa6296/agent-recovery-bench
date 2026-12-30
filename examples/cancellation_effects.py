@@ -78,11 +78,20 @@ def main():
     parser.add_argument('report', type=Path)
     args = parser.parse_args()
     report = read(args.report)
+    try:
+        validate(report)
+    except Exception as exc:
+        # Match the hotel example's exit convention (#165): a non-zero exit
+        # with no table output.
+        raise SystemExit(2) from exc
     for workflow in WORKFLOW_EFFECT:
+        rows = list(rows_for(report, workflow))
+        if not rows:
+            continue
         print(f'## {workflow}')
         print('| Policy | Case | Intended units | Actual units | Strict recovery |')
         print('| --- | --- | ---: | ---: | --- |')
-        for row in rows_for(report, workflow):
+        for row in rows:
             print('| ' + ' | '.join(map(str, row)) + ' |')
         for policy, (intended, actual) in summarize(report, workflow).items():
             print(f'- {policy}: intended {intended}, actual {actual}')
