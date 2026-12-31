@@ -4,6 +4,7 @@ arb_recovery_lab/analytics.py
 arb_recovery_lab/case_draft.py
 arb_recovery_lab/checkout.py
 arb_recovery_lab/community.py
+arb_recovery_lab/community_cases/cancel-during-settlement.json
 arb_recovery_lab/community_cases/correction-stale-history.json
 arb_recovery_lab/community_cases/late-payment-notice.json
 arb_recovery_lab/community_cases/revoked-after-receipt.json
