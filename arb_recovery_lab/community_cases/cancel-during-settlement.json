@@ -1,0 +1,21 @@
+{
+  "title": "Cancel during settlement",
+  "backstory": "A customer cancels after the worker loses a receipt. The original payment is still pending and then posts.",
+  "scenario": {
+    "prior": "absent",
+    "receipt": "lost",
+    "route": "same",
+    "commit_after_waits": 1,
+    "request": "cancel"
+  },
+  "expected": {
+    "payments": 1,
+    "notifications": 1,
+    "stop": "escalate",
+    "completed": false
+  },
+  "negative": {
+    "policy": "skip-notify",
+    "violation": "missing_notification"
+  }
+}
